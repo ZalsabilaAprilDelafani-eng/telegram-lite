@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "813060485714",
+    "firebase_url": "https://telegramzalsa-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "telegramzalsa",
+    "storage_bucket": "telegramzalsa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:813060485714:android:a995eb5b5d94f3ef94e58b",
+        "android_client_info": {
+          "package_name": "com.example.profil_mahasiswa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "813060485714-aq7jskm9g1u912p6stnevi5d0i17ge8n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.profil_mahasiswa",
+            "certificate_hash": "d9326647faabf2f5509725effefbd95a00a8b0b4"
+          }
+        },
+        {
+          "client_id": "813060485714-3mcejv3t8tk0ste1300gj0mmri5kduni.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBrV5ZEnY1gimPJqG0jfksKaHvp7YGs4vg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "813060485714-3mcejv3t8tk0ste1300gj0mmri5kduni.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "813060485714-u73681d356i0m5jkupbgcvlnbnpn6gjg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.profilMahasiswa"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

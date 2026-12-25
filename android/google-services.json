@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "232741630315",
+    "project_id": "ip18burgundy-2535c",
+    "storage_bucket": "ip18burgundy-2535c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:232741630315:android:f1e546519475bc7e191c2e",
+        "android_client_info": {
+          "package_name": "com.example.profil_mahasiswa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDthwLQOsD3auf20d_MAKC-rO8TME7sEGo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
