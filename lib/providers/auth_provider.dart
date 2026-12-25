@@ -70,5 +70,26 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> kirimResetPassword(String email) async {
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _service.kirimResetPassword(email);
+      return true;
+    } on FirebaseAuthException catch (e) {
+      _error = e.code == 'user-not-found'
+          ? 'Email belum terdaftar.'
+          : _service.errorMessage(e);
+      return false;
+    } catch (_) {
+      _error = 'Gagal mengirim email. Silakan coba kembali.';
+      return false;
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> logout() => _service.logout();
 }

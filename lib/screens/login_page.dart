@@ -18,24 +18,71 @@ class _LoginPageState extends State<LoginPage> {
   final _password = TextEditingController();
   bool _sembunyi = true;
 
+  void _snack(String pesan) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
+  }
+
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
     final success = await auth.login(_email.text.trim(), _password.text);
-    if (!success && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(auth.error ?? 'Login gagal.')));
-    }
+    if (!success) _snack(auth.error ?? 'Login gagal.');
   }
 
   Future<void> _loginGoogle() async {
     final auth = context.read<AuthProvider>();
     final success = await auth.loginGoogle();
-    if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(auth.error ?? 'Login Google gagal.')),
-      );
+    if (!success) _snack(auth.error ?? 'Login Google gagal.');
+  }
+
+  Future<void> _lupaPassword() async {
+    final controller = TextEditingController(text: _email.text.trim());
+    final email = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Kami kirim tautan reset ke email ini.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.emailAddress,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Kirim'),
+          ),
+        ],
+      ),
+    );
+
+    if (email == null || !mounted) return;
+    if (!email.contains('@')) {
+      _snack('Email tidak valid.');
+      return;
     }
+
+    final auth = context.read<AuthProvider>();
+    final success = await auth.kirimResetPassword(email);
+    _snack(
+      success
+          ? 'Tautan reset dikirim ke $email. Cek juga folder Spam.'
+          : auth.error ?? 'Gagal mengirim email.',
+    );
   }
 
   @override
@@ -160,7 +207,14 @@ class _LoginPageState extends State<LoginPage> {
                             ? 'Minimal 6 karakter.'
                             : null,
                       ),
-                      const SizedBox(height: 22),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: auth.loading ? null : _lupaPassword,
+                          child: const Text('Lupa password?'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       ElevatedButton(
                         onPressed: auth.loading ? null : _login,
                         child: auth.loading

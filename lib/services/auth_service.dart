@@ -32,6 +32,10 @@ class AuthService {
     await _auth.signInWithEmailAndPassword(email: email, password: password);
   }
 
+  Future<void> kirimResetPassword(String email) async {
+    await _auth.sendPasswordResetEmail(email: email);
+  }
+
   Future<void> loginGoogle() async {
     final UserCredential cred;
 
