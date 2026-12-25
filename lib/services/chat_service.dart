@@ -29,6 +29,26 @@ class ChatService {
     });
   }
 
+  /// Pesan terakhir yang masih ada di ruang chat (null kalau sudah kosong).
+  Stream<Message?> watchLastMessage(String chatId) {
+    return _database
+        .ref('messages/$chatId')
+        .orderByChild('sentAt')
+        .limitToLast(1)
+        .onValue
+        .map((event) {
+          final value = event.snapshot.value;
+          if (value == null) return null;
+
+          final data = Map<dynamic, dynamic>.from(value as Map);
+          final e = data.entries.first;
+          return Message.fromMap(
+            e.key.toString(),
+            Map<dynamic, dynamic>.from(e.value as Map),
+          );
+        });
+  }
+
   Stream<List<Message>> watchMessages(String chatId) {
     return _database.ref('messages/$chatId').onValue.map((event) {
       final value = event.snapshot.value;

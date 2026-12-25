@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/app_user.dart';
 import '../models/chat_summary.dart';
+import '../models/message.dart';
 import '../providers/auth_provider.dart';
 import '../services/chat_service.dart';
 import '../theme/app_theme.dart';
@@ -11,23 +12,23 @@ import '../widgets/avatar.dart';
 import 'chat_page.dart';
 import 'users_page.dart';
 
+String _waktu(int ms) {
+  final t = DateTime.fromMillisecondsSinceEpoch(ms);
+  final now = DateTime.now();
+  final hariIni =
+      t.year == now.year && t.month == now.month && t.day == now.day;
+  if (hariIni) {
+    final h = t.hour.toString().padLeft(2, '0');
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+  final d = t.day.toString().padLeft(2, '0');
+  final mo = t.month.toString().padLeft(2, '0');
+  return '$d/$mo';
+}
+
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
-
-  String _waktu(int ms) {
-    final t = DateTime.fromMillisecondsSinceEpoch(ms);
-    final now = DateTime.now();
-    final hariIni =
-        t.year == now.year && t.month == now.month && t.day == now.day;
-    if (hariIni) {
-      final h = t.hour.toString().padLeft(2, '0');
-      final m = t.minute.toString().padLeft(2, '0');
-      return '$h:$m';
-    }
-    final d = t.day.toString().padLeft(2, '0');
-    final mo = t.month.toString().padLeft(2, '0');
-    return '$d/$mo';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,57 +194,14 @@ class HomePage extends StatelessWidget {
                         ),
                       );
                     }
-                    return ListView.separated(
+                    return ListView.builder(
                       padding: const EdgeInsets.only(top: 8, bottom: 96),
                       itemCount: chats.length,
-                      separatorBuilder: (_, _) => const Divider(
-                        height: 1,
-                        indent: 86,
-                        color: AppColors.line,
+                      itemBuilder: (context, i) => _ChatTile(
+                        key: ValueKey(chats[i].chatId),
+                        chat: chats[i],
+                        service: service,
                       ),
-                      itemBuilder: (context, i) {
-                        final c = chats[i];
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 6,
-                          ),
-                          leading: Avatar(name: c.otherName, radius: 26),
-                          title: Text(
-                            c.otherName,
-                            style: const TextStyle(
-                              color: AppColors.ink,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                            ),
-                          ),
-                          subtitle: Text(
-                            c.lastMessage,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.muted),
-                          ),
-                          trailing: Text(
-                            _waktu(c.updatedAt),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ChatPage(
-                                otherUser: AppUser(
-                                  uid: c.otherUid,
-                                  name: c.otherName,
-                                  email: '',
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
                     );
                   },
                 ),
@@ -266,6 +224,88 @@ class HomePage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
+    );
+  }
+}
+
+/// Satu baris di daftar chat. Pesan terakhirnya dibaca langsung dari
+/// ruang chat, jadi selalu sama dengan yang terlihat di dalam chat.
+class _ChatTile extends StatefulWidget {
+  const _ChatTile({super.key, required this.chat, required this.service});
+
+  final ChatSummary chat;
+  final ChatService service;
+
+  @override
+  State<_ChatTile> createState() => _ChatTileState();
+}
+
+class _ChatTileState extends State<_ChatTile> {
+  late final Stream<Message?> _stream = widget.service.watchLastMessage(
+    widget.chat.chatId,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.chat;
+
+    return StreamBuilder<Message?>(
+      stream: _stream,
+      builder: (context, snapshot) {
+        final menunggu = snapshot.connectionState == ConnectionState.waiting;
+        final pesan = snapshot.data;
+
+        // Semua pesan sudah dihapus: percakapan disembunyikan.
+        if (!menunggu && pesan == null) {
+          return const SizedBox.shrink();
+        }
+
+        final teks = pesan?.text ?? c.lastMessage;
+        final waktu = pesan?.sentAt ?? c.updatedAt;
+
+        return Column(
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 6,
+              ),
+              leading: Avatar(name: c.otherName, radius: 26),
+              title: Text(
+                c.otherName,
+                style: const TextStyle(
+                  color: AppColors.ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+              subtitle: Text(
+                teks,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.muted),
+              ),
+              trailing: Text(
+                _waktu(waktu),
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ChatPage(
+                    otherUser: AppUser(
+                      uid: c.otherUid,
+                      name: c.otherName,
+                      email: '',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Divider(height: 1, indent: 86, color: AppColors.line),
+          ],
+        );
+      },
     );
   }
 }

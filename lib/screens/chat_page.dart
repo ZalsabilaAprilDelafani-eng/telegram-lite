@@ -29,6 +29,11 @@ class _ChatPageState extends State<ChatPage> {
     super.dispose();
   }
 
+  void _tampilkanError(String pesan) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
+  }
+
   Future<void> _kirim() async {
     final text = _input.text.trim();
     if (text.isEmpty) return;
@@ -41,10 +46,24 @@ class _ChatPageState extends State<ChatPage> {
         otherName: widget.otherUser.name,
         text: text,
       );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Pesan gagal dikirim.')));
+    } catch (e) {
+      _tampilkanError('Pesan gagal dikirim: $e');
+    }
+  }
+
+  Future<void> _hapus(Message m) async {
+    try {
+      await _service.hapusPesan(_chatId, m.id);
+    } catch (e) {
+      _tampilkanError('Gagal menghapus pesan: $e');
+    }
+  }
+
+  Future<void> _ubah(Message m, String teksBaru) async {
+    try {
+      await _service.ubahPesan(_chatId, m.id, teksBaru);
+    } catch (e) {
+      _tampilkanError('Gagal mengubah pesan: $e');
     }
   }
 
@@ -69,7 +88,7 @@ class _ChatPageState extends State<ChatPage> {
               title: const Text('Hapus pesan'),
               onTap: () {
                 Navigator.pop(context);
-                _service.hapusPesan(_chatId, m.id);
+                _hapus(m);
               },
             ),
           ],
@@ -82,19 +101,21 @@ class _ChatPageState extends State<ChatPage> {
     final controller = TextEditingController(text: m.text);
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Ubah pesan'),
         content: TextField(controller: controller, autofocus: true),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () {
               final baru = controller.text.trim();
-              if (baru.isNotEmpty) _service.ubahPesan(_chatId, m.id, baru);
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              if (baru.isNotEmpty && baru != m.text) {
+                _ubah(m, baru);
+              }
             },
             child: const Text('Simpan'),
           ),
