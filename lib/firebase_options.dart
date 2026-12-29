@@ -53,7 +53,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBrV5ZEnY1gimPJqG0jfksKaHvp7YGs4vg',
-    appId: '1:813060485714:android:a995eb5b5d94f3ef94e58b',
+    appId: '1:813060485714:android:b47516f68663bfe794e58b',
     messagingSenderId: '813060485714',
     projectId: 'telegramzalsa',
     databaseURL: 'https://telegramzalsa-default-rtdb.asia-southeast1.firebasedatabase.app',
@@ -66,6 +66,8 @@ class DefaultFirebaseOptions {
     projectId: 'telegramzalsa',
     databaseURL: 'https://telegramzalsa-default-rtdb.asia-southeast1.firebasedatabase.app',
     storageBucket: 'telegramzalsa.firebasestorage.app',
+    androidClientId: '813060485714-aq7jskm9g1u912p6stnevi5d0i17ge8n.apps.googleusercontent.com',
+    iosClientId: '813060485714-u73681d356i0m5jkupbgcvlnbnpn6gjg.apps.googleusercontent.com',
     iosBundleId: 'com.example.profilMahasiswa',
   );
   static const FirebaseOptions macos = FirebaseOptions(
@@ -75,6 +77,8 @@ class DefaultFirebaseOptions {
     projectId: 'telegramzalsa',
     databaseURL: 'https://telegramzalsa-default-rtdb.asia-southeast1.firebasedatabase.app',
     storageBucket: 'telegramzalsa.firebasestorage.app',
+    androidClientId: '813060485714-aq7jskm9g1u912p6stnevi5d0i17ge8n.apps.googleusercontent.com',
+    iosClientId: '813060485714-u73681d356i0m5jkupbgcvlnbnpn6gjg.apps.googleusercontent.com',
     iosBundleId: 'com.example.profilMahasiswa',
   );
 

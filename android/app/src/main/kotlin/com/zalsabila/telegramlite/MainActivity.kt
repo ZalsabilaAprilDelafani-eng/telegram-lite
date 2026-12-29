@@ -1,4 +1,4 @@
-package com.example.profil_mahasiswa
+package com.zalsabila.telegramlite
 
 import io.flutter.embedding.android.FlutterActivity
 
